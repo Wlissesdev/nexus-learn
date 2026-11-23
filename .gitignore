@@ -1,0 +1,31 @@
+# Dependências
+node_modules/
+
+# Ambiente (nunca versionar .env)
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Builds
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Logs e sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/

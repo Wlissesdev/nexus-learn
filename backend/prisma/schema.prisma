@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContentType {
+  VIDEO
+  ARTICLE
+  QUIZ
+  PROJECT
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum DependencyType {
+  HARD_REQUIREMENT
+  RECOMMENDED
+}
+
+enum ProgressStatus {
+  LOCKED
+  AVAILABLE
+  COMPLETED
+}
+
+enum PomodoroState {
+  FOCUS
+  SHORT_BREAK
+  LONG_BREAK
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  passwordHash  String
+  username      String
+  xp            Int      @default(0)
+  level         Int      @default(1)
+  avatarUrl     String?
+  createdAt     DateTime @default(now())
+  progress      UserProgress[]
+
+  @@map("users")
+}
+
+model KnowledgeNode {
+  id             String   @id @default(uuid())
+  title          String
+  contentType    ContentType
+  contentUrl    String
+  difficulty     Difficulty
+  estimatedTime  Int
+  courseId       String
+  dependencies   NodeDependency[] @relation("ChildNode")
+  dependents     NodeDependency[] @relation("ParentNode")
+  userProgress   UserProgress[]
+
+  @@map("knowledge_nodes")
+}
+
+model NodeDependency {
+  parentId       String
+  childId        String
+  dependencyType DependencyType
+
+  parent   KnowledgeNode @relation("ParentNode", fields: [parentId], references: [id])
+  child    KnowledgeNode @relation("ChildNode", fields: [childId], references: [id])
+
+  @@id([parentId, childId])
+  @@map("node_dependencies")
+}
+
+model UserProgress {
+  userId         String
+  nodeId         String
+  status         ProgressStatus @default(LOCKED)
+  completionDate DateTime?
+  score          Float?
+
+  user   User          @relation(fields: [userId], references: [id])
+  node   KnowledgeNode @relation(fields: [nodeId], references: [id])
+
+  @@id([userId, nodeId])
+  @@map("user_progress")
+}
+
+model Flashcard {
+  id                   String   @id @default(uuid())
+  nodeId               String
+  question             String   @db.Text
+  answer               String   @db.Text
+  aiConfidence         Float
+  userDifficultyRating Int      @default(0)
+
+  node   KnowledgeNode @relation(fields: [nodeId], references: [id])
+
+  @@map("flashcards")
+}
+
+model StudyRoom {
+  id                  String        @id @default(uuid())
+  roomName            String
+  currentPomodoroState PomodoroState @default(FOCUS)
+  activeUsersCount    Int           @default(0)
+
+  @@map("study_rooms")
+}
